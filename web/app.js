@@ -90,8 +90,8 @@ const map = new maplibregl.Map({
   container: 'map', style: STANDALONE ? LOCAL_STYLE : 'https://tiles.openfreemap.org/styles/positron', center: start.center, zoom: start.zoom,
   maxBounds: [[-80.4, 42.95], [-78.3, 44.65]], attributionControl: { compact: true },   // Toronto + GTHA
 });
-map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
+map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'top-left');
 
 const COLORS = {
   free: '#1b7a3a', free_short: '#7cc47f', short: '#b9dcb9', paid: '#2166ac', permit: '#7b3294',
