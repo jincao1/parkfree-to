@@ -40,23 +40,26 @@
 
   <div id="zoomHint" class="hint" role="status">Zoom in to see curb rules</div>
 
-  <aside id="legend" class="legend" aria-label="Legend">
-    <div><i class="sw free"></i>Free (2 h+)</div>
-    <div><i class="sw free_short"></i>Free, under 2 h</div>
-    <div><i class="sw paid"></i>Paid</div>
-    <div><i class="sw permit"></i>Permit</div>
-    <div><i class="sw nopark"></i>No parking / reserved</div>
-    <div><i class="sw nostop"></i>No stopping / standing</div>
-    <div><i class="sw unusable"></i>Hydrant / intersection</div>
-    <div><i class="sw unknown"></i>Unknown: check signs</div>
-    <div><i class="sw notcity"></i>Not in City by-laws (campus, private, new road)</div>
-    <div class="lots-legend"><i class="dot lfree"></i>Lot: free
-      <i class="dot lcust"></i>Customers
-      <i class="dot lpaid"></i>Paid
-      <i class="dot lpaidq"></i>Price unknown
-      <i class="dot lclosed"></i>Closed</div>
-    <button id="listBtn" class="btn small" type="button" aria-controls="listview">List view</button>
-  </aside>
+  <details id="legend" class="legend">
+    <summary>Legend</summary>
+    <div class="legend-items">
+      <div><i class="sw free"></i>Free (2 h+)</div>
+      <div><i class="sw free_short"></i>Free, under 2 h</div>
+      <div><i class="sw paid"></i>Paid</div>
+      <div><i class="sw permit"></i>Permit</div>
+      <div><i class="sw nopark"></i>No parking / reserved</div>
+      <div><i class="sw nostop"></i>No stopping / standing</div>
+      <div><i class="sw unusable"></i>Hydrant / intersection</div>
+      <div><i class="sw unknown"></i>Unknown: check signs</div>
+      <div><i class="sw notcity"></i>Not in City by-laws (campus, private, new road)</div>
+      <div class="lots-legend"><i class="dot lfree"></i>Lot: free
+        <i class="dot lcust"></i>Customers
+        <i class="dot lpaid"></i>Paid
+        <i class="dot lpaidq"></i>Price unknown
+        <i class="dot lclosed"></i>Closed</div>
+      <button id="listBtn" class="btn small" type="button" aria-controls="listview">List view</button>
+    </div>
+  </details>
 
   <section id="filters" class="panel" hidden aria-label="Filters">
     <h2>Filters</h2>
