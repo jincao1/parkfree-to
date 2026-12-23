@@ -96,3 +96,21 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 10px; margin-right: 4px; border: 1px solid var(--line); vertical-align: 1px; }
 .tag.curb { border-color: var(--free); } .tag.lot { border-color: var(--paid); }
 @media (max-width: 640px) { .lots-legend { flex-basis: 100%; } .dot { width: 9px; height: 9px; } }
+
+.listview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.listview-head h2 {
+  margin: 0;
+  min-width: 0;
+}
+
+.listview-head .btn {
+  flex-shrink: 0;
+  margin: 0;
+}

@@ -100,7 +100,10 @@
   </section>
 
   <section id="listview" class="panel wide" hidden aria-label="Parking options nearby">
-    <h2>Best parking near the map centre</h2>
+    <div class="listview-head">
+      <h2>Best parking near the map centre</h2>
+      <button class="btn" type="button" data-close="listview">Close</button>
+    </div>
     <p class="muted" id="listMeta"></p>
     <ol id="listItems"></ol>
     <h3 id="gpHead" hidden>Green P car parks nearby (paid)</h3>
