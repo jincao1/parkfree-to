@@ -4,7 +4,7 @@
  "min_zoom": 13,
  "default_max_min": 180,
  "snow_emergency": false,
- "live_base": "https://raw.githubusercontent.com/abedinio/parkfree-to/live/",
+ "live_base": "https://raw.githubusercontent.com/jincao1/parkfree-to/live/",
  "locate_rate": "90.0%",
  "sources": {
   "permit_areas.geojson": {
