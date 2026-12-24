@@ -35,6 +35,7 @@
     <input id="time" type="range" min="0" max="95" step="1" aria-valuetext="">
     <output id="timeLabel" for="time" aria-live="polite"></output>
     <button id="nowBtn" class="btn small" type="button">Now</button>
+    <button id="listBtn" class="btn small" type="button" aria-controls="listview">Nearest Parking</button>
   </section>
 
   <div id="banner" class="banner" role="status" hidden></div>
@@ -60,7 +61,6 @@
         <i class="dot lpaid"></i>Paid
         <i class="dot lpaidq"></i>Price unknown
         <i class="dot lclosed"></i>Closed</div>
-      <button id="listBtn" class="btn small" type="button" aria-controls="listview">List view</button>
     </div>
   </details>
 

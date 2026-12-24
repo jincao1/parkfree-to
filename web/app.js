@@ -712,8 +712,13 @@ function renderList() {
   }).join('');
   $('listItems').querySelectorAll('li').forEach((li) => {
     const go = () => {
-      if (li.dataset.curb) { const f = byId.get(Number(li.dataset.curb)); map.easeTo({ center: f.mid, zoom: Math.max(map.getZoom(), 17) }); openSheet(f.id); }
-      else { const f = LOTS.byId.get(li.dataset.lot); map.easeTo({ center: f.ll, zoom: Math.max(map.getZoom(), 17) }); openLot(f.id); }
+      const isMobile = window.innerWidth < 640;
+      const h = map.getContainer().clientHeight;
+      const padding = isMobile
+        ? { top: 0, right: 0, bottom: Math.round(h / 3), left: 0 }
+        : { top: 0, right: 0, bottom: 0, left: 0 };
+      if (li.dataset.curb) { const f = byId.get(Number(li.dataset.curb)); map.easeTo({ center: f.mid, zoom: Math.max(map.getZoom(), 17), padding: padding }); openSheet(f.id); }
+      else { const f = LOTS.byId.get(li.dataset.lot); map.easeTo({ center: f.ll, zoom: Math.max(map.getZoom(), 17), padding: padding }); openLot(f.id); }
     };
     li.onclick = go; li.onkeydown = (e) => { if (e.key === 'Enter') go(); };
   });

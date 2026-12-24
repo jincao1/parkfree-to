@@ -42,7 +42,7 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 .sw.nostop { border-top-style: dotted; border-color: var(--nostop); border-top-width: 4px; } .sw.unusable { border-color: var(--unusable); border-top-width: 2px; }
 .sw.unknown { border-top-style: dashed; border-color: var(--unknown); border-top-width: 2px; }
 .sw.notcity { border-top-style: dotted; border-color: var(--notcity); border-top-width: 3px; }
-.panel { position: fixed; z-index: 30; top: 60px; right: 8px; width: min(380px, calc(100vw - 16px)); max-height: calc(100dvh - 80px); overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+.panel { position: fixed; z-index: 30; top: 90px; right: 8px; width: min(380px, calc(100vw - 16px)); max-height: calc(100dvh - 80px); overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
 .panel.wide { width: min(620px, calc(100vw - 16px)); }
 .panel h2 { margin: 0 0 8px; font-size: 18px; } .panel h3 { font-size: 15px; margin: 14px 0 4px; }
 .panel label { display: block; margin: 8px 0; } .panel select { margin-left: 6px; }
@@ -63,7 +63,7 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 .conf { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--line); margin-left: 4px; }
 .conf.high { border-color: var(--free); } .conf.low { border-color: var(--nopark); }
 .warnings { font-size: 13px; background: rgba(230,97,1,.08); padding: 6px 8px; border-radius: 8px; margin: 8px 0; }
-#listItems li { margin: 6px 0; cursor: pointer; } #listItems li:hover { text-decoration: underline; }
+#listview li { margin: 6px 0; cursor: pointer; } #listview li:hover { text-decoration: underline; }
 .foot { font-size: 11px; color: var(--muted); padding: 3px 8px; background: var(--card); border-top: 1px solid var(--line); }
 @media (max-width: 640px) {
   .brand { display: none; }
@@ -76,8 +76,9 @@ body { display: flex; flex-direction: column; height: 100dvh; }
   .when { padding: 4px 6px; gap: 4px; } .days button { padding: 3px 5px; font-size: 12px; }
   #date { width: 128px; font-size: 13px; } #timeLabel { font-size: 14px; min-width: 0; }
   .banner { font-size: 12px; padding: 3px 8px; }
-  .sheet { left: 0; right: 0; width: 100%; bottom: 0; border-radius: 14px 14px 0 0; max-height: 55dvh; }
+  .sheet { left: 0; right: 0; width: 100%; bottom: 0; border-radius: 14px 14px 0 0; max-height: 35dvh; }
   #nearme, #filtersBtn, #aboutBtn { padding: 6px 8px; }
+  .panel { top: auto; bottom: 10px; max-height: 40dvh; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
