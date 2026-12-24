@@ -35,7 +35,7 @@
     <input id="time" type="range" min="0" max="95" step="1" aria-valuetext="">
     <output id="timeLabel" for="time" aria-live="polite"></output>
     <button id="nowBtn" class="btn small" type="button">Now</button>
-    <button id="listBtn" class="btn small" type="button" aria-controls="listview">Nearest Parking</button>
+    <button id="listBtn" class="btn small" type="button" aria-controls="listview">Nearby Parking</button>
   </section>
 
   <div id="banner" class="banner" role="status" hidden></div>
@@ -105,7 +105,8 @@
     <div id="sheetBody"></div>
   </section>
 
-  <section id="listview" class="panel wide" hidden aria-label="Parking options nearby">
+  <details id="listview" class="panel wide" hidden aria-label="Parking options nearby" open>
+    <summary>Nearby Parking</summary>
     <div class="listview-head">
       <h2>Best parking near the map centre</h2>
       <button class="btn" type="button" data-close="listview">Close</button>
@@ -116,7 +117,7 @@
     <ol id="gpItems"></ol>
     <p class="muted">Curbs per by-law: always obey posted signs. Lot prices and availability can change: always check on-site signs and payment machines.</p>
     <button class="btn" type="button" data-close="listview">Close</button>
-  </section>
+  </details>
 
   <section id="about" class="panel wide" hidden aria-labelledby="aboutTitle">
     <h2 id="aboutTitle">About ParkFreeTO</h2>

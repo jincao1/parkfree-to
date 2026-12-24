@@ -877,7 +877,7 @@ function toggle(id, btn) {
 }
 $('filtersBtn').onclick = () => toggle('filters', $('filtersBtn'));
 $('aboutBtn').onclick = () => toggle('about');
-$('listBtn').onclick = () => { toggle('listview'); if (!$('listview').hidden) renderList(); };
+$('listBtn').onclick = () => { toggle('listview'); $('listview').open = true; if (!$('listview').hidden) renderList(); };
 document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { $(b.dataset.close).hidden = true; if (b.dataset.close === 'sheet') { openId = null; openLotId = null; openGpId = null; map.setFilter('curb-sel', ['==', ['get', 'id'], -1]); map.setFilter('lot-sel', ['==', ['get', 'id'], '']); if (map.getLayer('gp-sel')) map.setFilter('gp-sel', ['==', ['get', 'id'], '']); } }; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['sheet', 'filters', 'about', 'listview'].forEach((id) => { $(id).hidden = true; }); });
 $('fFree').onchange = (e) => { S.freeOnly = e.target.checked; refresh(); };
