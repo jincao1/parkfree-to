@@ -489,6 +489,7 @@ function openLot(id, keep) {
   const srcName = f.src.startsWith('greenp') ? `Green P Parking open data (as of ${esc(f.upd)})${f.poly ? ', outline from OpenStreetMap' : ''}`
     : f.src === 'curated' ? `Curated entry (${esc(f.csrc || '')}, ${esc(f.upd || '')})` : `OpenStreetMap (as of ${esc(f.upd)})`;
   const fix = `https://www.openstreetmap.org/note/new#map=19/${f.ll[1]}/${f.ll[0]}`;
+  const streetView = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${dest[1]},${dest[0]}`;
   $('sheetBody').innerHTML = `
     <h2 id="sheetTitle">${esc(f.n)}</h2>
     <div class="sub">${facts}</div>
@@ -502,6 +503,7 @@ function openLot(id, keep) {
     <div class="muted">${base ? 'Base rate ' + base + '. ' : ''}${esc(hoursText(f))}.${f.pay ? ' Pay by: ' + esc(f.pay.join(', ')) + '.' : ''}</div>
     ${warn.length ? `<div class="warnings">${warn.map((w) => '⚠ ' + w).join('<br>')}</div>` : ''}
     <a class="btn small" href="${dir}" target="_blank" rel="noopener">Directions${f.ent ? ' (to entrance)' : ''}</a>
+    <a class="btn small" href="${streetView}" target="_blank" rel="noopener">Google Street View</a>
     ${card ? `<h3 style="font-size:14px;margin:12px 0 2px">Rate card</h3><table class="card">${card}</table>` : ''}
     ${oprHtml(f)}
     <div class="rule"><b>Source</b>${srcName}. <span class="conf ${f.cf}">${esc(f.cf)} confidence</span><br>
@@ -545,6 +547,7 @@ function openGreenp(id, keep) {
     c.capacity ? `${c.capacity} spaces` : '', c.monthly_permit ? `monthly permit $${c.monthly_permit.toFixed(2)}` : ''].filter(Boolean).join(' · ');
   const isApple = /iPhone|iPad|Mac/.test(navigator.userAgent);
   const dir = isApple ? `https://maps.apple.com/?daddr=${c.lat},${c.lon}` : `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}`;
+  const streetView = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${c.lat},${c.lon}`;
   $('sheetBody').innerHTML = `
     <h2 id="sheetTitle">${esc(c.name)}</h2>
     <div class="sub">${esc(facts)}</div>
@@ -556,6 +559,7 @@ function openGreenp(id, keep) {
     <div class="muted">${c.half_hour ? `$${c.half_hour.toFixed(2)} per half hour. ` : 'No half-hour rate listed. '}Estimates use the half-hour rate and any maximum or flat rate that covers your whole stay; "?" means see the rates.${(c.payment_methods || []).length ? ' Pay by: ' + esc(c.payment_methods.join(', ')) + '.' : ''}</div>
     ${warn.length ? `<div class="warnings">${warn.map((w) => '⚠ ' + w).join('<br>')}</div>` : ''}
     <a class="btn small" href="${dir}" target="_blank" rel="noopener">Directions</a>
+    <a class="btn small" href="${streetView}" target="_blank" rel="noopener">Google Street View</a>
     ${rows || other || ev ? `<h3 style="font-size:14px;margin:12px 0 2px">Rates</h3><table class="card">${rows}${other}${ev}</table>` : ''}
     <div class="rule gp-foot">Rates from Green P (Toronto Parking Authority), fetched ${esc(gpDate())}. Rates posted at the car park apply.<br>
       <a href="${esc(c.url)}" target="_blank" rel="noopener">Green P page</a></div>`;
@@ -653,6 +657,7 @@ function openSheet(id, keep) {
   const [lon, lat] = f.mid;
   const isApple = /iPhone|iPad|Mac/.test(navigator.userAgent);
   const dir = isApple ? `https://maps.apple.com/?daddr=${lat},${lon}` : `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
+  const streetView = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lon}`;
   $('sheetBody').innerHTML = `
     <h2 id="sheetTitle">${esc(f.street)}, ${sideText(f)}</h2>
     <div class="sub">${esc(betweenText(f))}</div>
@@ -663,6 +668,7 @@ function openSheet(id, keep) {
     <div class="ticks"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>12 am</span></div>
     <div class="warnings">${warn.map((w) => '⚠ ' + w).join('<br>')}</div>
     <a class="btn small" href="${dir}" target="_blank" rel="noopener">Directions</a>
+    <a class="btn small" href="${streetView}" target="_blank" rel="noopener">Google Street View</a>
     <h3 style="font-size:14px;margin:12px 0 2px">Rules on this curb</h3>${defaultHtml}${rulesHtml}`;
   $('sheet').hidden = false;
   if (!keep) $('sheet').querySelector('.close').focus({ preventScroll: true });
