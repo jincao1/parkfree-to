@@ -885,7 +885,9 @@ function pick(i) {
   const r = lastResults[i]; if (!r) return;
   $('results').hidden = true; $('q').value = r.label;
   map.flyTo({ center: r.ll, zoom: 17, essential: true });
-  new maplibregl.Marker({ color: '#f5a623' }).setLngLat(r.ll).addTo(map);
+  clearMarker();
+  marker = new maplibregl.Marker({ color: '#f5a623' }).setLngLat(r.ll).addTo(map);
+  $('listBtn').disabled = false;
 }
 let qTimer;
 $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(async () => showResults(await search($('q').value)), 180); });
@@ -986,9 +988,8 @@ $('nearme').onclick = () => {
   if (!navigator.geolocation) return note('Location is not available here. Search an address instead.');
   navigator.geolocation.getCurrentPosition((p) => {
     clearMarker();
-    marker = new maplibregl.Marker({ color: '#2166ac' });
     const ll = [p.coords.longitude, p.coords.latitude];
-    map.flyTo({ center: ll, zoom: 17 }); marker.setLngLat(ll).addTo(map);
+    map.flyTo({ center: ll, zoom: 17 });  marker = new maplibregl.Marker({ color: '#2166ac' }).setLngLat(ll).addTo(map);
     setNow(); refresh();
     map.once('moveend', () => { $('listview').hidden = false; renderList(); });
   }, () => note('Could not get your location here. Search an address or intersection instead.'), { enableHighAccuracy: true, timeout: 10000 });
