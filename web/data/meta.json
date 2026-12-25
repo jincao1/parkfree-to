@@ -1,98 +1,118 @@
 {
- "built": "2026-12-06T12:25",
+ "built": "2026-12-25T00:30",
  "tile_zoom": 14,
  "min_zoom": 13,
  "default_max_min": 180,
  "snow_emergency": false,
  "live_base": "https://raw.githubusercontent.com/jincao1/parkfree-to/live/",
- "locate_rate": "90.0%",
+ "locate_rate": "89.9%",
  "sources": {
   "permit_areas.geojson": {
-   "fetched": "2026-12-03",
+   "fetched": "2026-12-25",
    "refreshed": "2026-11-24"
   },
   "former_municipalities.geojson": {
-   "fetched": "2026-12-03",
+   "fetched": "2026-12-25",
    "refreshed": "2026-11-24"
   },
   "intersections.geojson": {
-   "fetched": "2026-12-03",
-   "refreshed": "2026-12-03"
+   "fetched": "2026-12-25",
+   "refreshed": "2026-12-18"
   },
   "centreline.geojson": {
-   "fetched": "2026-12-03",
-   "refreshed": "2026-12-02"
+   "fetched": "2026-12-25",
+   "refreshed": "2026-12-24"
   },
   "hydrants.geojson": {
-   "fetched": "2026-12-03",
-   "refreshed": "2026-11-27"
+   "fetched": "2026-12-25",
+   "refreshed": "2026-12-24"
   },
   "cafeto.geojson": {
-   "fetched": "2026-12-03",
+   "fetched": "2026-12-25",
    "refreshed": "2026-11-24"
   },
   "address_points.csv": {
-   "fetched": "2026-12-03",
-   "refreshed": "2026-12-03"
+   "fetched": "2026-12-25",
+   "refreshed": "2026-12-24"
   },
   "bylaw950.json": {
-   "fetched": "2026-12-03",
-   "refreshed": "2026-12-02"
+   "fetched": "2026-12-25",
+   "refreshed": "2026-12-24"
   },
   "parking_tickets_2025.zip": {
-   "fetched": "2026-12-03",
+   "fetched": "2026-12-25",
    "refreshed": "2026-05-13"
   },
   "parking_tickets_2024.zip": {
-   "fetched": "2026-12-03",
+   "fetched": "2026-12-25",
+   "refreshed": "2026-05-13"
+  },
+  "parking_tickets_2023.zip": {
+   "fetched": "2026-12-25",
    "refreshed": "2026-05-13"
   },
   "ch910.pdf": {
-   "fetched": "2026-12-03",
+   "fetched": "2026-12-25",
    "refreshed": ""
   },
   "ch925.pdf": {
-   "fetched": "2026-12-03",
+   "fetched": "2026-12-25",
    "refreshed": ""
   },
   "ch950.pdf": {
-   "fetched": "2026-12-03",
-   "refreshed": ""
-  },
-  "parking_tickets_2023.zip": {
-   "fetched": "2026-12-03",
-   "refreshed": "2026-05-13"
-  },
-  "mapillary/map_features.json": {
-   "fetched": "2026-12-04",
-   "refreshed": ""
-  },
-  "mapillary/images/index.json": {
-   "fetched": "2026-12-04",
+   "fetched": "2026-12-25",
    "refreshed": ""
   },
   "orn/page_*.json (ORN Composite, OGL-Ontario)": {
-   "fetched": "2026-12-06",
+   "fetched": "2026-12-25",
+   "refreshed": ""
+  },
+  "gtha/bylaws/mississauga/Schedule-04-No-Stopping-1.pdf": {
+   "fetched": "2026-12-25",
+   "refreshed": ""
+  },
+  "gtha/bylaws/mississauga/Schedule-03-No-Parking.pdf": {
+   "fetched": "2026-12-25",
+   "refreshed": ""
+  },
+  "gtha/bylaws/mississauga/Schedule-05-Parking-for-Restricted-Periods.pdf": {
+   "fetched": "2026-12-25",
+   "refreshed": ""
+  },
+  "gtha/bylaws/mississauga/Schedule-01-Five-Hour-Parking-Limit-Exemption.pdf": {
+   "fetched": "2026-12-25",
+   "refreshed": ""
+  },
+  "gtha/bylaws/mississauga/Schedule-08-Permit-Parking.pdf": {
+   "fetched": "2026-12-25",
+   "refreshed": ""
+  },
+  "gtha/bylaws/mississauga/Schedule-07-Parking-Meter-Control.pdf": {
+   "fetched": "2026-12-25",
    "refreshed": ""
   },
   "gtha/bylaws/brampton/9393S15.pdf": {
-   "fetched": "2026-12-06",
+   "fetched": "2026-12-25",
    "refreshed": ""
   },
   "gtha/bylaws/brampton/9393S18.pdf": {
-   "fetched": "2026-12-06",
+   "fetched": "2026-12-25",
    "refreshed": ""
   },
   "gtha/bylaws/brampton/9393S14.pdf": {
-   "fetched": "2026-12-06",
+   "fetched": "2026-12-25",
    "refreshed": ""
   },
   "gtha/bylaws/brampton/9393S16.pdf": {
-   "fetched": "2026-12-06",
+   "fetched": "2026-12-25",
    "refreshed": ""
   },
   "gtha/bylaws/brampton/9393S20.pdf": {
-   "fetched": "2026-12-06",
+   "fetched": "2026-12-25",
+   "refreshed": ""
+  },
+  "gtha/bylaws/peel/bl-15-2013_Schedule_A.pdf": {
+   "fetched": "2026-12-25",
    "refreshed": ""
   }
  },
