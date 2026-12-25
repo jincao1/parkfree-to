@@ -5,6 +5,7 @@
  "default_max_min": 180,
  "snow_emergency": false,
  "live_base": "https://raw.githubusercontent.com/jincao1/parkfree-to/live/",
+ "geoapify_key": "49ce398bc6654a14b6d4c995e11af77d",
  "locate_rate": "89.9%",
  "sources": {
   "permit_areas.geojson": {

@@ -841,6 +841,7 @@ const TORONTO_BOUNDS = { west: -79.6393, south: 43.5810, east: -79.1169, north: 
 const POI_CATEGORIES = new Set(['amenity', 'aeroway', 'building', 'club', 'craft', 'healthcare', 'historic', 'leisure', 'man_made', 'natural', 'office', 'public_transport', 'railway', 'shop', 'sport', 'tourism']);
 const nominatimCache = new Map();
 let nominatimQueue = Promise.resolve(), nominatimLastRequest = 0;
+const geoapifyCache = new Map();
 function nominatimPlaces(q) {
   const key = norm(q);
   if (nominatimCache.has(key)) return Promise.resolve(nominatimCache.get(key));
@@ -867,11 +868,30 @@ function nominatimPlaces(q) {
   nominatimQueue = task.catch(() => {});
   return task;
 }
+async function geoapifyAutocomplete(q) {
+  const key = norm(q);
+  if (geoapifyCache.has(key)) return geoapifyCache.get(key);
+  const params = new URLSearchParams({
+    text: q, apiKey: META.geoapify_key, format: 'json', limit: '10', lang: 'en',
+    filter: `rect:${TORONTO_BOUNDS.west},${TORONTO_BOUNDS.south},${TORONTO_BOUNDS.east},${TORONTO_BOUNDS.north}`,
+  });
+  const response = await fetch(`https://api.geoapify.com/v1/geocode/autocomplete?${params}`);
+  if (!response.ok) throw new Error(`Geoapify autocomplete request failed (${response.status})`);
+  const data = await response.json();
+  const results = (data.results || []).flatMap((place) => {
+    const lon = Number(place.lon), lat = Number(place.lat);
+    if (!place.formatted || !Number.isFinite(lon) || !Number.isFinite(lat) ||
+        lon < TORONTO_BOUNDS.west || lon > TORONTO_BOUNDS.east || lat < TORONTO_BOUNDS.south || lat > TORONTO_BOUNDS.north) return [];
+    return [{ label: `${place.formatted} · Geoapify`, ll: [lon, lat] }];
+  });
+  geoapifyCache.set(key, results);
+  return results;
+}
 async function shard(ch) {
   if (!shardCache.has(ch)) shardCache.set(ch, fetch(`data/search/${ch}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
   return shardCache.get(ch);
 }
-async function search(q, includePlaces = false) {
+async function search(q, placeProvider = null) {
   const n = norm(q); if (n.length < 3) return [];
   const m = n.match(/^(\d+[a-z]?)\s+(.+)$/);
   const out = [];
@@ -902,33 +922,41 @@ async function search(q, includePlaces = false) {
       if (parts.every((p) => dn.includes(p))) { out.push({ label: desc, ll }); if (out.length >= 8) break; }
     }
   }
-  if (!includePlaces) return out;
-  return [...await nominatimPlaces(q), ...out].slice(0, 8);
+  if (!placeProvider || placeProvider === 'local') return out;
+  const provider = placeProvider;
+  const places = provider === 'geoapify' ? await geoapifyAutocomplete(q) : await nominatimPlaces(q);
+  return [...places, ...out].slice(0, 8);
 }
 const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 let sel = -1, lastResults = [], searchVersion = 0;
 function showResults(rs, offerPlaceSearch = true) {
   const query = $('q').value.trim();
-  lastResults = [...rs, ...(offerPlaceSearch && norm(query).length >= 3 ? [{ label: `Search Toronto places on OpenStreetMap for: ${query}`, action: 'places' }] : [])];
+  const placeActions = offerPlaceSearch && norm(query).length >= 3
+    ? [
+      ...(META.geoapify_key ? [{ label: `Search with Geoapify for: ${query}`, action: 'places', provider: 'geoapify' }] : []),
+      { label: `Search on OpenStreetMap for: ${query}`, action: 'places', provider: 'nominatim' },
+    ]
+    : [];
+  lastResults = [...rs, ...placeActions];
   sel = -1;
   const ul = $('results');
   ul.innerHTML = lastResults.map((r, i) => `<li role="option" id="opt${i}" aria-selected="false">${esc(r.label)}</li>`).join('') || (($('q').value.length > 2) ? '<li aria-disabled="true">No match</li>' : '');
   ul.hidden = !ul.innerHTML;
   ul.querySelectorAll('li[role=option]').forEach((li, i) => { li.onclick = () => pick(i); });
 }
-async function searchPlaces(q) {
+async function searchPlaces(q, provider) {
   const version = ++searchVersion;
   try {
-    const rs = await search(q, true);
+    const rs = await search(q, provider);
     if (version === searchVersion && $('q').value.trim() === q) showResults(rs, false);
   } catch (error) {
-    console.error('Nominatim place search failed:', error);
+    console.error(`${provider} place search failed:`, error);
     if (version === searchVersion) note('Place search is unavailable right now. Please try again.');
   }
 }
 function pick(i) {
   const r = lastResults[i]; if (!r) return;
-  if (r.action === 'places') { searchPlaces($('q').value.trim()); return; }
+  if (r.action === 'places') { searchPlaces($('q').value.trim(), r.provider); return; }
   $('results').hidden = true; $('q').value = r.label;
   $('qClear').hidden = false;
   map.flyTo({ center: r.ll, zoom: 17, essential: true });
@@ -942,8 +970,17 @@ $('q').addEventListener('input', () => {
   const version = ++searchVersion;
   clearTimeout(qTimer);
   qTimer = setTimeout(async () => {
-    const q = $('q').value, rs = await search(q);
-    if (version === searchVersion && $('q').value === q) showResults(rs);
+    const q = $('q').value;
+    try {
+      const rs = await search(q);
+      if (version === searchVersion && $('q').value === q) showResults(rs);
+    } catch (error) {
+      console.error('Local search failed:', error);
+      if (version !== searchVersion || $('q').value !== q) return;
+      note('Search suggestions are unavailable right now. Please try again.');
+      const rs = await search(q, 'local');
+      if (version === searchVersion && $('q').value === q) showResults(rs);
+    }
   }, 180);
 });
 $('qClear').addEventListener('click', () => {

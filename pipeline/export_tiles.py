@@ -136,6 +136,7 @@ def meta():
         "default_max_min": CFG["default_max_min"],
         "snow_emergency": CFG["snow_emergency_declared"],
         "live_base": CFG.get("live_base") or "",
+        "geoapify_key": CFG.get("geoapify_key") or "",
         "locate_rate": m.group(3) if m else None,
         "sources": {k: {"fetched": v["fetched_at"][:10], "refreshed": (v.get("last_refreshed") or "")[:10]}
                     for k, v in man.items()},

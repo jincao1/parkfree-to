@@ -55,6 +55,8 @@ live_refresh_minutes: 15
 # the 15-minute live branch. Empty = use web/live/ deployed with the site.
 live_base: "https://raw.githubusercontent.com/jincao1/parkfree-to/live/"
 snow_emergency_declared: false
+# Optional public browser key; restrict it to the deployed site's referrer in Geoapify.
+geoapify_key: "49ce398bc6654a14b6d4c995e11af77d"
 
 # Ticket validation (python -m pipeline.validation, docs/validation_report.md). Every threshold lives here.
 validation:

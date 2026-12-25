@@ -11,7 +11,7 @@ A mobile-first web map that shows, for every side of every street block in Toron
 
 ## What you can do
 
-- Pick a place (address or intersection search, or "Near me") and a time (day buttons, any date, 15-minute slider). Curbs turn green, blue, purple, orange or red.
+- Pick a place (address or intersection search with Geoapify autocomplete, OpenStreetMap fallback, or "Near me") and a time (day buttons, any date, 15-minute slider). Curbs turn green, blue, purple, orange or red.
 - Tap a curb to see:
   - its state now;
   - **"free until …"** and the maximum stay;
@@ -67,6 +67,8 @@ open.toronto.ca + Municipal Code PDFs
   ▼
 web/  (static: MapLibre GL JS, no backend; engine.js evaluates rules for the chosen date and time in the browser)
 ```
+
+Address and place suggestions use Geoapify autocomplete as you type. To enable Geoapify, set `geoapify_key` in `config.yaml` to a public Geoapify API key restricted to your deployed site's referrer; the key is published in `web/data/meta.json` for the browser, so never use a private credential. OpenStreetMap's Nominatim search remains available as a separate fallback option.
 
 **Rule priority** (first that applies wins, spec section 2): temporary closure → no stopping → no standing → no parking / reserved zone / hydrant or intersection → *unknown* → paid → permit → signed time limit → default **free for 3 hours**. A time limit combines with paid parking (the shorter maximum wins). Permit holders skip the permit restriction and the time limit on their area, but still obey no parking and no stopping. The accessible-permit option makes machines and mobile-only zones free and never overrides no stopping.
 
