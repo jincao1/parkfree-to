@@ -35,7 +35,7 @@
     <input id="time" type="range" min="0" max="95" step="1" aria-valuetext="">
     <output id="timeLabel" for="time" aria-live="polite"></output>
     <button id="nowBtn" class="btn small" type="button">Now</button>
-    <button id="listBtn" class="btn small" type="button" aria-controls="listview">Nearby Parking</button>
+    <button id="listBtn" class="btn small" type="button" aria-controls="listview" disabled>Nearby Parking</button>
   </section>
 
   <div id="banner" class="banner" role="status" hidden></div>
@@ -108,7 +108,7 @@
   <details id="listview" class="panel wide" hidden aria-label="Parking options nearby" open>
     <summary>Nearby Parking</summary>
     <div class="listview-head">
-      <h2>Best parking near the map centre</h2>
+      <h2>Best parking near marker</h2>
       <button class="btn" type="button" data-close="listview">Close</button>
     </div>
     <p class="muted" id="listMeta"></p>

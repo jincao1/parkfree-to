@@ -30,6 +30,9 @@ const GP_COLOR = '#2166ac';   // paid blue, as in the legend; green only when fr
 const LOT_COLORS = { lfree: '#1b7a3a', lcust: '#1b7a3a', lpaid: '#2166ac', lpaidq: '#2166ac', lclosed: '#8a8a8a', lunk: '#8a8a8a' };
 const LOT_HOLLOW = ['lcust', 'lpaidq', 'lunk'];
 
+// marker controls
+let marker = null;
+
 // ------------------------------------------------------------------ time controls
 function currentTime() { return addMin(S.date, S.bin * 15); }
 function setNow() {
@@ -204,6 +207,7 @@ map.on('load', async () => {
     map.addLayer({ id: 'qa', type: 'circle', source: 'qa', paint: { 'circle-radius': 6, 'circle-color': ['match', ['get', 'label'], 'EXPLAINED_UNLOCATED', '#7b2cbf', 'TIME_WINDOW', '#e85d04', 'POSITION', '#0077b6', '#000'], 'circle-stroke-color': '#ff0', 'circle-stroke-width': 2 } });
     map.on('click', 'qa', livePopup);
   }
+  attachLongPress();
   fillAbout();
   loadLive();
   loadLots();
@@ -319,6 +323,82 @@ async function loadLots() {
   fillAbout(); loadLotPolys(); refresh();
 }
 
+// Marker controls
+function attachLongPress({ delayMs = 500, moveThresholdPx = 8 } = {}) {
+  let timer = null;
+  let startPoint = null;
+  let startLngLat = null;
+  let fired = false;
+
+  const clear = () => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    startPoint = null;
+    startLngLat = null;
+  };
+
+  const begin = (e) => {
+    if (e.type === 'mousedown' && e.originalEvent?.button !== 0) return;
+    if (e.type === 'touchstart' && e.originalEvent?.touches?.length !== 1) {
+      clear();
+      return;
+    }
+
+    fired = false;
+    startPoint = e.point;
+    startLngLat = e.lngLat;
+
+    const onLongPress = async ({ lngLat }) => {
+      clearMarker();
+      const { lng, lat } = lngLat;
+      marker = new maplibregl.Marker().setLngLat([lng, lat]).addTo(map);
+      $('listview').hidden = false;
+      renderList();
+    };
+
+    timer = setTimeout(() => {
+      fired = true;
+      onLongPress({ lngLat: startLngLat, point: startPoint });
+    }, delayMs);
+  };
+
+  const onMove = (e) => {
+    if (!startPoint) return;
+    const dx = e.point.x - startPoint.x;
+    const dy = e.point.y - startPoint.y;
+    if (Math.hypot(dx, dy) > moveThresholdPx) {
+      clear();
+    }
+  };
+
+  map.on('mousedown', begin);
+  map.on('touchstart', begin);
+  map.on('mousemove', onMove);
+  map.on('touchmove', onMove);
+  map.on('mouseup', clear);
+  map.on('touchend', clear);
+  map.on('touchcancel', clear);
+  map.on('dragstart', clear);
+
+  map.on('click', (e) => {
+    if (fired) {
+      e.preventDefault?.();
+      fired = false;
+    }
+  });
+}
+
+function clearMarker() {
+  $("listview").hidden = true;
+  $('listBtn').disabled = true;
+  if (marker) {
+    marker.remove();
+    marker = null;
+  }
+}
+
 // ------------------------------------------------------------------ styling
 function opts() { return { permitArea: S.permitArea, accessible: S.accessible }; }
 let refreshQueued = false;
@@ -353,7 +433,7 @@ function doRefresh() {
   if (!$('sheet').hidden && openId != null) openSheet(openId, true);
   if (!$('sheet').hidden && openLotId != null) openLot(openLotId, true);
   if (!$('sheet').hidden && openGpId != null) openGreenp(openGpId, true);
-  if (!$('listview').hidden) renderList();
+  // if (!$('listview').hidden) renderList();
 }
 
 // ------------------------------------------------------------------ off-street lots
@@ -682,7 +762,13 @@ function distM(a, b) {
 // Curbs and lots together. Score = price for the planned stay (cents) + 0.5 cent per metre of walking,
 // so a free curb 200 m away beats a $5 lot next door, and a free lot beats a curb you can't stay at long enough.
 function renderList() {
-  const c = map.getCenter(); const ctr = [c.lng, c.lat]; const t = currentTime();
+  if (!marker) {
+    $("listview").hidden = true;
+    $('listBtn').disabled = true;
+    return;
+  };
+  $('listBtn').disabled = false;
+  const c = marker.getLngLat(); const ctr = [c.lng, c.lat]; const t = currentTime();
   const D = Math.max(S.stay, S.minStay);
   const rows = [];
   for (const { feats } of tiles.values()) for (const f of feats) {
@@ -899,8 +985,10 @@ $('nowBtn').onclick = () => { setNow(); refresh(); writeHash(); };
 $('nearme').onclick = () => {
   if (!navigator.geolocation) return note('Location is not available here. Search an address instead.');
   navigator.geolocation.getCurrentPosition((p) => {
+    clearMarker();
+    marker = new maplibregl.Marker({ color: '#2166ac' });
     const ll = [p.coords.longitude, p.coords.latitude];
-    map.flyTo({ center: ll, zoom: 17 }); new maplibregl.Marker({ color: '#2166ac' }).setLngLat(ll).addTo(map);
+    map.flyTo({ center: ll, zoom: 17 }); marker.setLngLat(ll).addTo(map);
     setNow(); refresh();
     map.once('moveend', () => { $('listview').hidden = false; renderList(); });
   }, () => note('Could not get your location here. Search an address or intersection instead.'), { enableHighAccuracy: true, timeout: 10000 });

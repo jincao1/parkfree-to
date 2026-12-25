@@ -162,3 +162,22 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 #listview:not([open]) > summary::before {
   content: none;
 }
+
+#listBtn:disabled,
+#listBtn[aria-disabled="true"] {
+  background-color: #e5e7eb;
+  color: #6b7280;
+  border-color: #d1d5db;
+  cursor: not-allowed;
+  opacity: 0.7;
+  box-shadow: none;
+  pointer-events: none; /* optional: blocks clicks on non-native elements */
+}
+
+#listBtn:disabled:hover,
+#listBtn:disabled:active,
+#listBtn[aria-disabled="true"]:hover,
+#listBtn[aria-disabled="true"]:active {
+  background-color: #e5e7eb;
+  transform: none;
+}
