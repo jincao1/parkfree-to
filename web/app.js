@@ -1038,6 +1038,12 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&am
 
 // ------------------------------------------------------------------ init
 buildDays();
+const introModal = $('introModal');
+$('introDismiss').addEventListener('click', () => introModal.close());
+introModal.addEventListener('click', (event) => {
+  if (event.target === introModal) introModal.close();
+});
+introModal.showModal();
 const tParam = params.get('t');
 if (tParam && /^\d{4}-\d{2}-\d{2}T\d{4}$/.test(tParam)) {
   const [d, hm] = tParam.split('T'); const [y, m, dd] = d.split('-').map(Number);
