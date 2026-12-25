@@ -42,13 +42,10 @@
 
   <main id="map" aria-label="Map of curb parking rules"></main>
 
-  <dialog id="introModal" class="intro-modal" aria-labelledby="introTitle" aria-describedby="introDescription">
-    <h2 id="introTitle">Get started</h2>
-    <p id="introDescription">Place a marker on the map to get started. Press and hold anywhere on the map to drop your marker.</p>
-    <button id="introDismiss" class="btn" type="button" autofocus>Got it</button>
-  </dialog>
-
-  <div id="zoomHint" class="hint" role="status">Zoom in to see curb rules</div>
+  <div class="hint-container">
+    <div id="zoomHint" class="hint" role="status">Zoom in to see curb rules</div>
+    <div id="markerHint" class="hint" role="status">Place a marker for nearby parking 📍</div>
+  </div>
 
   <details id="legend" class="legend">
     <summary>Legend</summary>

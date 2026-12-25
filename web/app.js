@@ -214,7 +214,7 @@ map.on('load', async () => {
   loadGreenp();
   loadVisible();
 });
-map.on('moveend', () => { loadVisible(); writeHash(); if (STANDALONE) drawLabels(); refreshLots(currentTime()); });
+map.on('moveend', () => { $('markerHint').hidden = true; loadVisible(); writeHash(); if (STANDALONE) drawLabels(); refreshLots(currentTime()); });
 
 // HTML street-name labels (standalone mode only): one per street per ~250 m, longest piece wins
 let labelMarkers = [];
@@ -770,6 +770,7 @@ function renderList() {
     return;
   };
   $('listBtn').disabled = false;
+  $('markerHint').hidden = true;
   const c = marker.getLngLat(); const ctr = [c.lng, c.lat]; const t = currentTime();
   const D = Math.max(S.stay, S.minStay);
   const rows = [];
@@ -1041,12 +1042,6 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&am
 
 // ------------------------------------------------------------------ init
 buildDays();
-const introModal = $('introModal');
-$('introDismiss').addEventListener('click', () => introModal.close());
-introModal.addEventListener('click', (event) => {
-  if (event.target === introModal) introModal.close();
-});
-introModal.showModal();
 const tParam = params.get('t');
 if (tParam && /^\d{4}-\d{2}-\d{2}T\d{4}$/.test(tParam)) {
   const [d, hm] = tParam.split('T'); const [y, m, dd] = d.split('-').map(Number);
