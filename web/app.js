@@ -90,7 +90,7 @@ const STANDALONE = document.documentElement.dataset.mode === 'standalone';
 const LOCAL_STYLE = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background',
   paint: { 'background-color': matchMedia('(prefers-color-scheme: dark)').matches ? '#1d2024' : '#f3f1ec' } }] };
 const map = new maplibregl.Map({
-  container: 'map', style: STANDALONE ? LOCAL_STYLE : 'https://tiles.openfreemap.org/styles/positron', center: start.center, zoom: start.zoom,
+  container: 'map', style: STANDALONE ? LOCAL_STYLE : 'https://tiles.openfreemap.org/styles/bright', center: start.center, zoom: start.zoom,
   maxBounds: [[-80.4, 42.95], [-78.3, 44.65]], attributionControl: { compact: true },   // Toronto + GTHA
 });
 map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
@@ -340,6 +340,8 @@ function attachLongPress({ delayMs = 500, moveThresholdPx = 8 } = {}) {
   };
 
   const begin = (e) => {
+    const orig = e.originalEvent || e;
+    if (orig.ctrlKey || orig.altKey || orig.metaKey || orig.shiftKey) return;
     if (e.type === 'mousedown' && e.originalEvent?.button !== 0) return;
     if (e.type === 'touchstart' && e.originalEvent?.touches?.length !== 1) {
       clear();
