@@ -837,17 +837,47 @@ let xIndex = null;
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const ABBR = { street: 'st', avenue: 'ave', road: 'rd', boulevard: 'blvd', drive: 'dr', crescent: 'cres', court: 'crt', place: 'pl', west: 'w', east: 'e', north: 'n', south: 's' };
 const abbr = (s) => s.split(' ').map((w) => ABBR[w] || w).join(' ');
+const TORONTO_BOUNDS = { west: -79.6393, south: 43.5810, east: -79.1169, north: 43.8555 };
+const POI_CATEGORIES = new Set(['amenity', 'aeroway', 'building', 'club', 'craft', 'healthcare', 'historic', 'leisure', 'man_made', 'natural', 'office', 'public_transport', 'railway', 'shop', 'sport', 'tourism']);
+const nominatimCache = new Map();
+let nominatimQueue = Promise.resolve(), nominatimLastRequest = 0;
+function nominatimPlaces(q) {
+  const key = norm(q);
+  if (nominatimCache.has(key)) return Promise.resolve(nominatimCache.get(key));
+  const task = nominatimQueue.then(async () => {
+    const wait = Math.max(0, 1000 - (Date.now() - nominatimLastRequest));
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+    nominatimLastRequest = Date.now();
+    const params = new URLSearchParams({
+      q, format: 'jsonv2', limit: '10', addressdetails: '0', countrycodes: 'ca',
+      viewbox: `${TORONTO_BOUNDS.west},${TORONTO_BOUNDS.north},${TORONTO_BOUNDS.east},${TORONTO_BOUNDS.south}`,
+      bounded: '1', 'accept-language': 'en',
+    });
+    const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`);
+    if (!response.ok) throw new Error(`Nominatim request failed (${response.status})`);
+    const results = (await response.json()).flatMap((place) => {
+      const lon = Number(place.lon), lat = Number(place.lat);
+      if (!POI_CATEGORIES.has(place.category) || !place.display_name || !Number.isFinite(lon) || !Number.isFinite(lat) ||
+          lon < TORONTO_BOUNDS.west || lon > TORONTO_BOUNDS.east || lat < TORONTO_BOUNDS.south || lat > TORONTO_BOUNDS.north) return [];
+      return [{ label: `${place.display_name} · OpenStreetMap`, ll: [lon, lat] }];
+    });
+    nominatimCache.set(key, results);
+    return results;
+  });
+  nominatimQueue = task.catch(() => {});
+  return task;
+}
 async function shard(ch) {
   if (!shardCache.has(ch)) shardCache.set(ch, fetch(`data/search/${ch}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
   return shardCache.get(ch);
 }
-async function search(q) {
+async function search(q, includePlaces = false) {
   const n = norm(q); if (n.length < 3) return [];
   const m = n.match(/^(\d+[a-z]?)\s+(.+)$/);
+  const out = [];
   if (m) {
     const [_, num, st] = m; const sq = abbr(st);
     const idx = await shard(sq[0]);
-    const out = [];
     for (const [street, nums] of Object.entries(idx)) {
       if (!street.startsWith(sq) && !street.startsWith(st)) continue;
       if (Array.isArray(nums)) {           // GTHA: house-number ranges [from, to, lon0, lat0, lon1, lat1] (ORN)
@@ -860,40 +890,74 @@ async function search(q) {
       } else if (nums[num]) out.push({ label: `${num} ${titleCase(street)}`, ll: nums[num] });
       if (out.length >= 8) break;
     }
-    return out;
+  } else {
+    if (!xIndex) {
+      const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+      const [tor, gtha] = await Promise.all([get('data/search/x.json'), get('data/search/x_gtha.json')]);
+      xIndex = { ...tor, ...gtha };
+    }
+    const parts = q.toLowerCase().split(/\s*(?:\/|&|\band\b|\bat\b)\s*/).map((x) => abbr(norm(x))).filter(Boolean);
+    for (const [desc, ll] of Object.entries(xIndex)) {
+      const dn = abbr(norm(desc));
+      if (parts.every((p) => dn.includes(p))) { out.push({ label: desc, ll }); if (out.length >= 8) break; }
+    }
   }
-  if (!xIndex) {
-    const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    const [tor, gtha] = await Promise.all([get('data/search/x.json'), get('data/search/x_gtha.json')]);
-    xIndex = { ...tor, ...gtha };
-  }
-  const parts = q.toLowerCase().split(/\s*(?:\/|&|\band\b|\bat\b)\s*/).map((x) => abbr(norm(x))).filter(Boolean);
-  const out = [];
-  for (const [desc, ll] of Object.entries(xIndex)) {
-    const dn = abbr(norm(desc));
-    if (parts.every((p) => dn.includes(p))) { out.push({ label: desc, ll }); if (out.length >= 8) break; }
-  }
-  return out;
+  if (!includePlaces) return out;
+  return [...await nominatimPlaces(q), ...out].slice(0, 8);
 }
 const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
-let sel = -1, lastResults = [];
-function showResults(rs) {
-  lastResults = rs; sel = -1;
+let sel = -1, lastResults = [], searchVersion = 0;
+function showResults(rs, offerPlaceSearch = true) {
+  const query = $('q').value.trim();
+  lastResults = [...rs, ...(offerPlaceSearch && norm(query).length >= 3 ? [{ label: `Search Toronto places on OpenStreetMap for: ${query}`, action: 'places' }] : [])];
+  sel = -1;
   const ul = $('results');
-  ul.innerHTML = rs.map((r, i) => `<li role="option" id="opt${i}" aria-selected="false">${esc(r.label)}</li>`).join('') || (($('q').value.length > 2) ? '<li aria-disabled="true">No match</li>' : '');
+  ul.innerHTML = lastResults.map((r, i) => `<li role="option" id="opt${i}" aria-selected="false">${esc(r.label)}</li>`).join('') || (($('q').value.length > 2) ? '<li aria-disabled="true">No match</li>' : '');
   ul.hidden = !ul.innerHTML;
   ul.querySelectorAll('li[role=option]').forEach((li, i) => { li.onclick = () => pick(i); });
 }
+async function searchPlaces(q) {
+  const version = ++searchVersion;
+  try {
+    const rs = await search(q, true);
+    if (version === searchVersion && $('q').value.trim() === q) showResults(rs, false);
+  } catch (error) {
+    console.error('Nominatim place search failed:', error);
+    if (version === searchVersion) note('Place search is unavailable right now. Please try again.');
+  }
+}
 function pick(i) {
   const r = lastResults[i]; if (!r) return;
+  if (r.action === 'places') { searchPlaces($('q').value.trim()); return; }
   $('results').hidden = true; $('q').value = r.label;
+  $('qClear').hidden = false;
   map.flyTo({ center: r.ll, zoom: 17, essential: true });
   clearMarker();
   marker = new maplibregl.Marker({ color: '#f5a623' }).setLngLat(r.ll).addTo(map);
   $('listBtn').disabled = false;
 }
 let qTimer;
-$('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(async () => showResults(await search($('q').value)), 180); });
+$('q').addEventListener('input', () => {
+  $('qClear').hidden = !$('q').value;
+  const version = ++searchVersion;
+  clearTimeout(qTimer);
+  qTimer = setTimeout(async () => {
+    const q = $('q').value, rs = await search(q);
+    if (version === searchVersion && $('q').value === q) showResults(rs);
+  }, 180);
+});
+$('qClear').addEventListener('click', () => {
+  clearTimeout(qTimer);
+  searchVersion++;
+  $('q').value = '';
+  $('qClear').hidden = true;
+  $('results').innerHTML = '';
+  $('results').hidden = true;
+  lastResults = [];
+  sel = -1;
+  $('q').removeAttribute('aria-activedescendant');
+  $('q').focus();
+});
 $('q').addEventListener('keydown', (e) => {
   const lis = $('results').querySelectorAll('li[role=option]');
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
