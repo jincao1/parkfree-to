@@ -1,6 +1,6 @@
 # Off-street parking: build report
 
-Built 2026-12-25 00:31. Green P open data as of 2019-06-30; OpenStreetMap as of 2026-12-25.
+Built 2026-12-26 18:24. Green P open data as of 2019-06-30; OpenStreetMap as of 2026-12-26.
 
 - Facilities: **5,728**
 - Green P car parks: 252; matched to a current OpenStreetMap lot within 60 m: **214** (85%). Unmatched ones are kept but flagged as possibly closed.
