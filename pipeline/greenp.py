@@ -107,9 +107,15 @@ def is_challenge(ctype: str, body: bytes) -> bool:
 
 
 def fetch() -> bytes:
-    _, _, js = http_get(PARKING_JS)
-    key = api_key(js.decode("utf-8", "replace"))
-    status, ctype, body = http_get(API.format(key=key))
+    url = os.getenv("GREENP_PROXY")
+    if not url:
+        print("GREENP_PROXY not set, attempting to fetch from Green P directly...")
+        _, _, js = http_get(PARKING_JS)
+        key = api_key(js.decode("utf-8", "replace"))
+        url = API.format(key=key)
+    else:
+        print(f"Fetching from proxy: {url}")
+    status, ctype, body = http_get(url)
     if is_challenge(ctype, body):
         raise FetchError(f"blocked: the API answered with a bot-protection challenge page ({ctype}, {len(body)} bytes), "
                          f"not JSON. Save the response from a browser and run with --from-file.")

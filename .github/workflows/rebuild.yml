@@ -14,6 +14,8 @@ jobs:
       - run: uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
       # Green P current rates: a blocked or failed fetch keeps the last good web/data/greenp.json and never fails the rebuild
       - name: Green P rates
+        env:
+          GREENP_PROXY: ${{ secrets.GREENP_PROXY }}
         run: make greenp
         continue-on-error: true
       - run: make data rules paid compile gtha-roads gtha tiles offstreet-data offstreet qa test
