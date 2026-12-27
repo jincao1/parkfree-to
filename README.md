@@ -11,7 +11,7 @@ A mobile-first web map that shows, for every side of every street block in Toron
 
 ## What you can do
 
-- Pick a place (address or intersection search with Geoapify autocomplete, OpenStreetMap fallback, or "Near me") and a time (day buttons, any date, 15-minute slider). Curbs turn green, blue, purple, orange or red.
+- Pick a place (address or intersection search with Geoapify autocomplete, OpenStreetMap fallback, or "Near me") and a time (day buttons, any date, 15-minute slider). Curbs turn green, blue, purple, orange or red. Select or right-click a marker to open the coordinate in Google Maps or Street View, or remove the marker.
 - Tap a curb to see:
   - its state now;
   - **"free until …"** and the maximum stay;

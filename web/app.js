@@ -241,7 +241,7 @@ function drawLabels() {
     const el = document.createElement('div'); el.className = 'slabel'; el.textContent = f.street;
     el.style.transform = `rotate(${ang}deg)`;
     const inner = document.createElement('div'); inner.appendChild(el);
-    labelMarkers.push(new maplibregl.Marker({ element: inner }).setLngLat(f.mid).addTo(map));
+    labelMarkers.push(createMarker(f.mid, { element: inner, contextMenu: false }));
   }
 }
 
@@ -324,6 +324,95 @@ async function loadLots() {
 }
 
 // Marker controls
+let markerMenu = null;
+let markerMenuTarget = null;
+function closeMarkerMenu({ restoreFocus = false } = {}) {
+  if (!markerMenu || markerMenu.hidden) return;
+  markerMenu.hidden = true;
+  if (restoreFocus) markerMenuTarget?.focus({ preventScroll: true });
+  markerMenuTarget = null;
+}
+function openMarkerMenu(lngLat, x, y, target) {
+  if (!markerMenu) {
+    markerMenu = document.createElement('div');
+    markerMenu.className = 'marker-menu';
+    markerMenu.setAttribute('role', 'menu');
+    markerMenu.setAttribute('aria-label', 'Open this location');
+    markerMenu.innerHTML = `
+      <div class="marker-menu-heading" role="presentation">Open this location</div>
+      <a role="menuitem" target="_blank" rel="noopener">
+        <i class="marker-menu-icon marker-menu-icon-maps" data-lucide="map-pinned" aria-hidden="true"></i>
+        <span>Google Maps</span>
+      </a>
+      <a role="menuitem" target="_blank" rel="noopener">
+        <i class="marker-menu-icon marker-menu-icon-street" data-lucide="person-arms-spread" aria-hidden="true"></i>
+        <span>Street View</span>
+      </a>
+      <button type="button" role="menuitem" class="marker-menu-remove">
+        <i class="marker-menu-icon marker-menu-icon-remove" data-lucide="trash" aria-hidden="true"></i>
+        <span>Remove marker</span>
+      </button>`;
+    if (window.lucide) window.lucide.createIcons({ root: markerMenu });
+    document.body.appendChild(markerMenu);
+    markerMenu.querySelector('.marker-menu-remove').addEventListener('click', () => clearMarker());
+    markerMenu.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeMarkerMenu({ restoreFocus: true }); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const items = [...markerMenu.querySelectorAll('[role="menuitem"]')];
+        const current = items.indexOf(document.activeElement);
+        items[(current + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+      }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!markerMenu.hidden && !markerMenu.contains(e.target)) closeMarkerMenu();
+    });
+  }
+  const { lng, lat } = lngLat;
+  const coord = `${lat},${lng}`;
+  const [mapsLink, streetViewLink] = markerMenu.querySelectorAll('a');
+  mapsLink.href = `https://www.google.com/maps/search/?api=1&query=${coord}`;
+  streetViewLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coord}`;
+  markerMenuTarget = target;
+  markerMenu.hidden = false;
+  const bounds = markerMenu.getBoundingClientRect();
+  markerMenu.style.left = `${Math.max(8, Math.min(x, innerWidth - bounds.width - 8))}px`;
+  markerMenu.style.top = `${Math.max(8, Math.min(y, innerHeight - bounds.height - 8))}px`;
+  mapsLink.focus({ preventScroll: true });
+}
+function createMarker(lngLat, { color, element, contextMenu = true } = {}) {
+  const options = {};
+  if (color) options.color = color;
+  if (element) options.element = element;
+  const pin = new maplibregl.Marker(options).setLngLat(lngLat).addTo(map);
+  if (!contextMenu) return pin;
+
+  const pinElement = pin.getElement();
+  pinElement.tabIndex = 0;
+  pinElement.setAttribute('role', 'button');
+  pinElement.setAttribute('aria-haspopup', 'menu');
+  pinElement.setAttribute('aria-label', 'Location marker. Select for map links.');
+  ['mousedown', 'touchstart'].forEach((type) => pinElement.addEventListener(type, (e) => e.stopPropagation()));
+  pinElement.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openMarkerMenu(pin.getLngLat(), e.clientX || pinElement.getBoundingClientRect().left, e.clientY || pinElement.getBoundingClientRect().bottom, pinElement);
+  });
+  pinElement.addEventListener('keydown', (e) => {
+    if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10') && e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    const rect = pinElement.getBoundingClientRect();
+    openMarkerMenu(pin.getLngLat(), rect.left, rect.bottom, pinElement);
+  });
+
+  pinElement.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rect = pinElement.getBoundingClientRect();
+    openMarkerMenu(pin.getLngLat(), e.clientX || rect.left, e.clientY || rect.bottom, pinElement);
+  });
+  return pin;
+}
+
 function attachLongPress({ delayMs = 500, moveThresholdPx = 8 } = {}) {
   let timer = null;
   let startPoint = null;
@@ -355,7 +444,7 @@ function attachLongPress({ delayMs = 500, moveThresholdPx = 8 } = {}) {
     const onLongPress = async ({ lngLat }) => {
       clearMarker();
       const { lng, lat } = lngLat;
-      marker = new maplibregl.Marker().setLngLat([lng, lat]).addTo(map);
+      marker = createMarker([lng, lat]);
       $('listview').hidden = false;
       renderList();
     };
@@ -393,6 +482,7 @@ function attachLongPress({ delayMs = 500, moveThresholdPx = 8 } = {}) {
 }
 
 function clearMarker() {
+  closeMarkerMenu();
   $("listview").hidden = true;
   $('listBtn').disabled = true;
   if (marker) {
@@ -961,7 +1051,7 @@ function pick(i) {
   $('qClear').hidden = false;
   map.flyTo({ center: r.ll, zoom: 17, essential: true });
   clearMarker();
-  marker = new maplibregl.Marker({ color: '#f5a623' }).setLngLat(r.ll).addTo(map);
+  marker = createMarker(r.ll, { color: '#f5a623' });
   $('listBtn').disabled = false;
 }
 let qTimer;
@@ -1093,7 +1183,7 @@ $('nearme').onclick = () => {
   navigator.geolocation.getCurrentPosition((p) => {
     clearMarker();
     const ll = [p.coords.longitude, p.coords.latitude];
-    map.flyTo({ center: ll, zoom: 17 });  marker = new maplibregl.Marker({ color: '#2166ac' }).setLngLat(ll).addTo(map);
+    map.flyTo({ center: ll, zoom: 17 });  marker = createMarker(ll, { color: '#2166ac' });
     setNow(); refresh();
     map.once('moveend', () => { $('listview').hidden = false; renderList(); });
   }, () => note('Could not get your location here. Search an address or intersection instead.'), { enableHighAccuracy: true, timeout: 10000 });
