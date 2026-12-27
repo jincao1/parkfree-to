@@ -115,7 +115,7 @@ def fetch() -> bytes:
         url = API.format(key=key)
     else:
         print(f"Fetching from proxy: {url}")
-    status, ctype, body = http_get(url)
+    status, ctype, body = http_get(url, timeout = 180)
     if is_challenge(ctype, body):
         raise FetchError(f"blocked: the API answered with a bot-protection challenge page ({ctype}, {len(body)} bytes), "
                          f"not JSON. Save the response from a browser and run with --from-file.")
