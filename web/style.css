@@ -113,12 +113,20 @@ body { display: flex; flex-direction: column; height: 100dvh; }
   .legend .sw { width: 14px; margin-right: 3px; }
   .top { padding: 4px 6px; } .search { flex-basis: 100%; order: -1; }
   .foot { font-size: 7.5px; }
-  .when { padding: 4px 6px; gap: 4px; } .days button { padding: 3px 5px; font-size: 12px; }
+  .when { padding: 4px 6px; gap: 4px; }
+  .days { flex: 1 0 100%; display: grid; grid-template-columns: 1.3fr repeat(7, minmax(0, 1fr)); }
+  .days button { padding: 3px 5px; font-size: 12px; }
+  #listBtn { margin-left: auto; }
   #date { width: 128px; font-size: 13px; } #timeLabel { font-size: 14px; min-width: 0; }
   .banner { font-size: 12px; padding: 3px 8px; }
   .sheet { left: 0; right: 0; width: 100%; bottom: 0; border-radius: 14px 14px 0 0; max-height: 35dvh; }
   #nearme, #filtersBtn, #aboutBtn { padding: 6px 8px; }
   .panel { top: auto; bottom: 10px; max-height: 40dvh; }
+  #filters {
+    right: 6px;
+    left: 6px;
+    width: auto;
+  }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
