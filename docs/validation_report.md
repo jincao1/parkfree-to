@@ -1,12 +1,12 @@
 # Ticket validation report
 
-Built 2026-12-26T18:32 by `make validate` (`python -m pipeline.validation`). Tickets 2023, 2024, 2025; curb rules as compiled today. Replaces the old QA report (`docs/qa_report.md`). Figures in brackets are 95% cluster-bootstrap confidence intervals (1,000 resamples, clustered by centreline segment).
+Built 2026-12-28T14:05 by `make validate` (`python -m pipeline.validation`). Tickets 2023, 2024, 2025; curb rules as compiled today. Replaces the old QA report (`docs/qa_report.md`). Figures in brackets are 95% cluster-bootstrap confidence intervals (1,000 resamples, clustered by centreline segment).
 
 ## Headline
 
 **Primary metric: permissive-error rate for signed prohibition tickets, curb-day weighted, 2025Q3 and 2025Q4: 4.2% (3.6%–4.9%).** That is the share of tickets for a signed no stopping / standing / parking or reserved-zone offence that land where the model says parking is free on both sides of the street, with no near miss in time or position.
 
-Control: real agreement is 1.03× the time-permuted agreement (CI 1.03–1.04), and 1.17× a random curb in the same ward (CI 1.14–1.20).
+Control: real agreement is 1.03× the time-permuted agreement (CI 1.02–1.04), and 1.17× a random curb in the same ward (CI 1.15–1.20).
 
 | family | tickets evaluated | permissive error (tickets) | permissive error (curb-days) | permissive error (curb-days, 2025Q3 + 2025Q4) | disagreement (tickets) | disagreement (curb-days) |
 |---|---|---|---|---|---|---|
@@ -56,18 +56,18 @@ For signed prohibitions, `UNUSABLE/...` mismatches are *protective*: the app sti
 
 | tickets | control | real agreement | permuted agreement (mean ± sd) | lift (95% CI) | real permissive | permuted permissive | gap (pts) |
 |---|---|---|---|---|---|---|---|
-| signed_prohibition | time | 78.1% | 75.7% ± 0.04% | 1.032 (1.025–1.039) | 5.0% | 5.8% | +0.8 |
-| signed_prohibition | location | 78.1% | 75.6% ± 0.04% | 1.034 (1.012–1.053) | 5.0% | 5.9% | +0.9 |
-| signed_prohibition | random_curb | 78.1% | 66.6% ± 0.11% | 1.174 (1.144–1.204) | 5.0% | 10.1% | +5.1 |
-| all_in_scope | time | 80.3% | 74.1% ± 0.02% | 1.085 (1.079–1.090) | 3.3% | 4.2% | +0.9 |
-| all_in_scope | location | 80.3% | 73.8% ± 0.04% | 1.088 (1.075–1.101) | 3.3% | 4.2% | +0.9 |
-| all_in_scope | random_curb | 80.3% | 48.8% ± 0.06% | 1.648 (1.618–1.677) | 3.3% | 8.4% | +5.1 |
-| signed_prohibition (curb state changes that day) | time | 73.0% | 68.1% ± 0.08% | 1.071 (1.056–1.091) | 4.7% | 6.1% | +1.4 |
-| signed_prohibition (curb state changes that day) | location | 73.0% | 74.9% ± 0.09% | 0.974 (0.939–1.005) | 4.7% | 5.4% | +0.8 |
-| signed_prohibition (curb state changes that day) | random_curb | 73.0% | 68.1% ± 0.19% | 1.072 (1.028–1.114) | 4.7% | 9.4% | +4.7 |
+| signed_prohibition | time | 78.2% | 75.8% ± 0.04% | 1.031 (1.025–1.038) | 4.9% | 5.7% | +0.8 |
+| signed_prohibition | location | 78.2% | 75.7% ± 0.05% | 1.033 (1.012–1.054) | 4.9% | 5.9% | +0.9 |
+| signed_prohibition | random_curb | 78.2% | 66.6% ± 0.15% | 1.174 (1.146–1.203) | 4.9% | 10.1% | +5.2 |
+| all_in_scope | time | 80.4% | 74.1% ± 0.04% | 1.084 (1.079–1.090) | 3.3% | 4.2% | +0.8 |
+| all_in_scope | location | 80.4% | 73.9% ± 0.03% | 1.088 (1.075–1.101) | 3.3% | 4.2% | +0.9 |
+| all_in_scope | random_curb | 80.4% | 48.7% ± 0.08% | 1.649 (1.621–1.678) | 3.3% | 8.4% | +5.1 |
+| signed_prohibition (curb state changes that day) | time | 73.1% | 68.5% ± 0.06% | 1.068 (1.054–1.087) | 4.6% | 6.0% | +1.4 |
+| signed_prohibition (curb state changes that day) | location | 73.1% | 75.1% ± 0.08% | 0.974 (0.940–1.004) | 4.6% | 5.4% | +0.8 |
+| signed_prohibition (curb state changes that day) | random_curb | 73.1% | 68.0% ± 0.20% | 1.075 (1.030–1.117) | 4.6% | 9.4% | +4.8 |
 
 **Stop rule from the plan: TRIPPED.** The plan asked to stop if the time control's lift CI overlaps 1 or the permuted permissive-error rate is within 3 points of the real one. 
-The lift CI (1.025–1.039) stays above 1, but the permuted permissive error is only 0.8 points above the real one. In plain terms: on the curbs where tickets are written, the model is restricted at most times of day, so a ticket moved to another time on the same curb still usually 'agrees'. The permissive-error rate therefore mostly tests *where* the model has restrictions (the random-curb control shows it does much better than chance there), and says little about whether its time windows are right. Read the headline as a placement check. Timing is better judged from NEAR_MISS_TIME, the time-varying subset and the hotspot review.
+The lift CI (1.025–1.038) stays above 1, but the permuted permissive error is only 0.8 points above the real one. In plain terms: on the curbs where tickets are written, the model is restricted at most times of day, so a ticket moved to another time on the same curb still usually 'agrees'. The permissive-error rate therefore mostly tests *where* the model has restrictions (the random-curb control shows it does much better than chance there), and says little about whether its time windows are right. Read the headline as a placement check. Timing is better judged from NEAR_MISS_TIME, the time-varying subset and the hotspot review.
 
 ## Old-method check
 
@@ -99,16 +99,16 @@ Failure reasons:
 
 | reason | tickets | examples |
 |---|---|---|
-| number_not_found | 39,185 | `OPP / 350 WELLINGTON ST E /  / `; `NR / 435 BERKELEY ST /  / `; `NR / 925 PRINCE ARTHUR AVE /  / ` |
-| no_intersection | 12,408 | `W/S / ST LAWRENCE AVE / N/O / EASTERN AVE`; `E/S / MAXWELL AVE / N/O / SHEPPARD AVE W`; `E/S / PARKSIDE DR / S/O / BLOOR ST E` |
-| offset_direction | 9,545 | `N/S / DUNDAS ST E / W/O / YONGE ST`; `S/S / ALEXANDER ST / W/O / YONGE ST`; `S/S / PRUE AVE / E/O / BATHURST ST` |
-| no_addresses_on_street | 7,620 | `OPP / 480 GENESSEE AVE /  / `; `NR / 470 GENESSEE AVE /  / `; `NR / 2 HAYTER ST /  / ` |
-| street_not_found | 6,666 | `NR / 29 B ST JOSEPH ST /  / `; `OPP / 4 RENFREW PL /  / `; `NR / 67 09 BOSTON AVE /  / ` |
-| rear_of_address | 4,995 | `R/O / 555 CARLAW AVE /  / `; `R/O / 41 MYRTLE AVE /  / `; `R/O / 3014 BLOOR ST W /  / ` |
-| ambiguous_intersection | 3,204 | `W/S / DAWES RD / S/O / DAWES RD`; `S/S / CHARRINGTON CRES / W/O / MARKAY ST`; `W/S / ROSELAWN AVE / N/O / ROSELAWN AVE` |
-| offset_without_street | 2,125 | `W/O / VICTORIA ST / N/O / QUEEN ST E`; `E/O / VICTORIA ST / N/O / QUEEN ST E`; `S/O / SUMACH ST / E/O / SHUTER ST` |
-| cross_street_not_found | 1,166 | `N/S / MCMAHON DR / E/O / WOODSY PARK LANE`; `N/S / COLBORNE ST / W/O / LEADER LANE`; `N/S / KING ST E / W/O / ASHBY PL` |
-| bare_street | 325 | ` / QUEEN ST W / NEAR / DENSION AV`; ` / KIDRON VALLEY DR /  / `; `NEAR / ELDON AVE / JUST N/OF / DANFORTH` |
+| number_not_found | 39,185 | `NR / 6 EDEN PL /  / `; `NR / 515 WELSFORD GDNS /  / `; `NR / 1 CAIRNSIDE CRES /  / ` |
+| no_intersection | 12,408 | `E/S / INDIAN GRV / N/O / INDIAN ROAD CRES`; `W/S / DANESBURY AVE / S/O / GLENGROVE AVE W`; `S/S / EASTERN AVE / W/O / ST LAWRENCE ST` |
+| offset_direction | 9,545 | `N/S / WINGOLD AVE / E/O / DUFFERIN ST`; `N/S / PELICAN GT / E/O / FINCH AVE W`; `S/S / ST GERMAIN AVE / E/O / YONGE ST` |
+| no_addresses_on_street | 7,620 | `NR / 23 JORDAN ST /  / `; `OPP / 2 BERTI ST /  / `; `NR / 8 BASIL HALL CRT /  / ` |
+| street_not_found | 6,666 | `NR / 30 EDENGARTH CRT /  / `; `S/S / RAMSDEN PARK RD / W/O / YONGE ST`; `N/S / RENFREW PL / W/O / MC CAUL ST` |
+| rear_of_address | 4,995 | `R/O / 14 CRISCOE ST /  / `; `R/O / 5010 STEELES AVE W /  / `; `R/O / 92 ROXBOROUGH ST W /  / ` |
+| ambiguous_intersection | 3,204 | `S/S / FIRGROVE CRES / W/O / JANE ST`; `E/S / TORRESDALE AVE / S/O / ANTIBES DR`; `N/S / HUCKNALL RD / E/O / SENTINEL RD` |
+| offset_without_street | 2,125 | `S/O / YONGE ST / W/O / YONGE ST`; `E/O / MC CAUL ST / N/O / QUEEN ST W`; `E/O / 246 SPRINGDALE BLVD /  / ` |
+| cross_street_not_found | 1,166 | `S/S / MAITLAND ST / E/O / MAITLAND TER`; `N/S / MAITLAND ST / E/O / MAITLAND TER`; `E/S / ONTARIO ST / S/O / GARNER LANE` |
+| bare_street | 325 | `PARKED/N/B / YORK ST / OPP / PEARL ST`; `N / JAMES ST / OF / ALBERT ST`; ` / 55 /  / ` |
 | unknown_location1 | 243 |  |
 | side_without_reference | 70 |  |
 | empty_location | 34 |  |
