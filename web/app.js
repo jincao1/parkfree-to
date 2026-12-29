@@ -91,7 +91,7 @@ const LOCAL_STYLE = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'backg
   paint: { 'background-color': matchMedia('(prefers-color-scheme: dark)').matches ? '#1d2024' : '#f3f1ec' } }] };
 const map = new maplibregl.Map({
   container: 'map', style: STANDALONE ? LOCAL_STYLE : 'https://tiles.openfreemap.org/styles/bright', center: start.center, zoom: start.zoom,
-  maxBounds: [[-80.4, 42.95], [-78.3, 44.65]], attributionControl: { compact: true },   // Toronto + GTHA
+  maxBounds: [[-80.4, 42.95], [-78.3, 44.65]], attributionControl: false,   // Toronto + GTHA
 });
 map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
 map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'top-left');
@@ -207,6 +207,8 @@ map.on('load', async () => {
     map.addLayer({ id: 'qa', type: 'circle', source: 'qa', paint: { 'circle-radius': 6, 'circle-color': ['match', ['get', 'label'], 'EXPLAINED_UNLOCATED', '#7b2cbf', 'TIME_WINDOW', '#e85d04', 'POSITION', '#0077b6', '#000'], 'circle-stroke-color': '#ff0', 'circle-stroke-width': 2 } });
     map.on('click', 'qa', livePopup);
   }
+  // move curb layer top (easier to see). can also remove beforeId parameter from this layer.
+  map.moveLayer('curb-sel');
   attachLongPress();
   fillAbout();
   loadLive();
